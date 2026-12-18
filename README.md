@@ -6,7 +6,7 @@
 
 **Tune your Logitech gear from one tray app.**
 
-[Download for Windows x64](https://github.com/mdrzn/openhub-windows/releases/tag/v0.16.0) · [Device support](#device-support) · [Screenshots](#screenshots) · [Build](#build-from-source)
+[Download for Windows x64](https://github.com/mdrzn/openhub-windows/releases/tag/v0.16.3) · [Device support](#device-support) · [Screenshots](#screenshots) · [Build](#build-from-source)
 
 ![OpenHub tour showing the device gallery, mouse assignments, lighting, keyboard painting, speakers, headset, sync and camera controls](docs/images/tour.gif)
 
@@ -16,12 +16,18 @@ Pick a device, click a lighting zone and try a colour. Paint WASD as a group, se
 
 ## Get started
 
-1. Download **OpenHub-0.16.0-win-x64.zip** from [Releases](https://github.com/mdrzn/openhub-windows/releases/tag/v0.16.0). Extract the archive and run **OpenHub.exe**. The build includes the .NET runtime. Run it as a regular Windows user.
+1. Download **OpenHub-0.16.3-win-x64.zip** from [Releases](https://github.com/mdrzn/openhub-windows/releases/tag/v0.16.3). Extract the archive and run **OpenHub.exe**. The build includes the .NET runtime. Run it as a regular Windows user.
 2. Start in preview mode. If G HUB is installed, OpenHub can read its local settings. Review the imported profiles, application names and suggested shortcuts. Save your profile before enabling live control.
 3. Quit G HUB, including its background agent. Open the **…** menu in OpenHub and choose **Enable control**. The Desktop profile applies when no application matches.
 4. Open **Lighting**. Changes preview on connected hardware when you edit the active profile. Choose **Save lighting** to keep them or **Revert** to discard them. Use **Ctrl+Z** and **Ctrl+Y** to compare edits.
 
 Closing the window keeps OpenHub in the tray. To switch back to G HUB, use **Release devices** or **Quit** from the tray first. OpenHub attempts to restore the previous mouse sensitivity and report rate, then returns lighting to the firmware.
+
+## Assign a shortcut
+
+Open **Shortcuts** on the G502 HERO or G512. Drag an action from the library onto a button, or select a button and click an action. Search across categories or turn on **Macro** to build a sequence.
+
+Right-click an assigned button or its label and choose **Remove assignment** for that button. You can also use the red removal button beside the selected action. **Undo** reverses the last change. Choose **Save profiles** to apply your edits.
 
 ## Device support
 
