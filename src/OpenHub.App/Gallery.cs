@@ -54,7 +54,7 @@ public partial class MainWindow
         foreach(var id in order)MakeCard(id);
         LayoutDevices();
         PreviewKeyDown+=(_,e)=>{
-            if(Profiles.IsDropDownOpen || applyCommand!=null)return;
+            if(Profiles.IsDropDownOpen)return;
             if(e.SystemKey==System.Windows.Input.Key.Left && System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.Alt)
             {
                 if(Studio.IsVisible)ReturnStudio(this,e);else if(Workspace.IsVisible)BackClick(this,e);else HomeClick(this,e);

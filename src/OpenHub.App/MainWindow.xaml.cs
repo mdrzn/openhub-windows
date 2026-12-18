@@ -59,7 +59,7 @@ public partial class MainWindow : Window
         if (inspect)
         {
             FirmwareButton.IsEnabled = false;
-            Title = "OpenHub 0.16.1   /   Read-only test";
+            Title = "OpenHub 0.16.2   /   Read-only test";
             SaveProfiles.IsEnabled = Camera.IsEnabled = Headset.IsEnabled = Mic.IsEnabled = false;
             SaveProfiles.Content = "Read only";
         }
@@ -106,7 +106,7 @@ public partial class MainWindow : Window
         if (editing < 0) return;
         if (!int.TryParse(Dpi.Text, out int dpi) || (dpi != 0 && (dpi < 100 || dpi > 25600 || dpi % 50 != 0)))
             throw new InvalidDataException("G502 DPI must be 100–25600 in steps of 50, or 0 to skip.");
-        var rules = bindings.Select(f => f()).ToArray();
+        var rules = bindings.Items.ToArray();
         OpenHub.Core.Input.Binding.Validate(rules);
         draft[editing] = draft[editing] with
         {

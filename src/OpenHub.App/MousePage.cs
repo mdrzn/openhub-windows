@@ -145,7 +145,7 @@ public partial class MainWindow
         MouseActions.Children.Clear();
         foreach (var (bit, title) in new[] { (5, "G6   /   Thumb"), (6, "G7   /   Rear"), (7, "G8   /   Front"), (8, "G9   /   Centre") })
         {
-            var binding = bindings.Select(f => f()).FirstOrDefault(b => b.Trigger == $"G502 bit {bit}");
+            var binding = bindings.Items.FirstOrDefault(b => b.Trigger == $"G502 bit {bit}");
             var suggestion = bit is 6 or 7 ? null : profile.Suggestions.FirstOrDefault(s => s.Label == (bit == 5 ? "G6" : "G9"));
             var action = binding?.Sequence ?? suggestion?.Sequence;
             string detail = action switch

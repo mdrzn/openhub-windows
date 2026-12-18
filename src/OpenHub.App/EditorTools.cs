@@ -20,7 +20,7 @@ namespace OpenHub.App;
 
 public partial class MainWindow
 {
-    readonly List<Func<Binding>> bindings = [];
+    readonly ShortcutDraft bindings = new();
     Shortcuts? shortcuts;
     bool armed;
     KeyPaint? custom;
@@ -28,8 +28,6 @@ public partial class MainWindow
 
     void Page(object sender, RoutedEventArgs args)
     {
-        suggestedTrigger=null;
-        AddRule.Content="+ Add shortcut";
         UpdateShortcutState();
         bool mouse = currentDevice == "G502";
         bool keyboard = currentDevice == "G512";
@@ -39,6 +37,7 @@ public partial class MainWindow
         Product.Visibility = ShowIf(keyboard && overview || currentDevice=="C920");
         LightPanel.Visibility = ShowIf(!keyboard && !shortcutsVisible && (mouse ? !overview : currentDevice != "C920"));
         ShortcutPanel.Visibility = ShowIf(shortcutsVisible);
+        if(shortcutsVisible) ShowAssignmentMap();
         KeyboardTools.Visibility = ShowIf(keyboard && overview);
         BoardHint.Visibility=ShowIf(keyboard);
         ProductHelp.Visibility=ShowIf(!keyboard);
@@ -58,37 +57,9 @@ public partial class MainWindow
 
     void FillTools(Profile p)
     {
-        suggestedTrigger=null;
-        AddRule.Content="+ Add shortcut";
         LoadBoard(p);
-        Offers.Children.Clear();
-        foreach (var offer in p.Suggestions)
-        {
-            var preset = offer switch
-            {
-                { Label: "G6", Sequence: "PlayPause" } => "G502 bit 5",
-                { Label: "G9" } when offer.Sequence.StartsWith("CycleDpi ") => "G502 bit 8",
-                _ => null
-            };
-            var title = preset == null ? $"Review {offer.Label}  ·  {offer.Mode} clicks" : offer.Label == "G6" ? "Add G6  ·  Play / pause" : "Add G9  ·  Cycle DPI";
-            var button = new Button { Content = title, ToolTip = offer.Sequence, HorizontalAlignment = System.Windows.HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
-            button.Tag=preset;
-            button.Click += (_, _) =>
-            {
-                if (preset != null && bindings.Any(f => f().Trigger == preset))
-                {
-                    Status.Text = $"{offer.Label} already assigned. Remove the existing row first.";
-                    return;
-                }
-                AddBinding(new Binding(preset ?? "Choose key", offer.Mode, offer.Sequence));
-                button.IsEnabled = preset != null;
-                Status.Text = preset != null ? "Review and save. No actions run until armed." : "Choose a trigger before saving. No actions run until armed.";
-            };
-            Offers.Children.Add(button);
-        }
-        bindings.Clear(); Rules.Children.Clear();
-        foreach (var b in p.Bindings) AddBinding(b);
-        RefreshOffers();
+        bindings.Load(p.Bindings);
+        if(ShortcutPanel.Visibility==Visibility.Visible) ShowAssignmentMap();
         DpiSteps.Children.Clear();
         foreach(var value in p.Bindings.Select(b=>b.DpiLevels()).FirstOrDefault(v=>v!=null)??new[]{400,800,1600,3200})
         {
@@ -99,104 +70,16 @@ public partial class MainWindow
         MouseSummary(p);
     }
 
-    void RefreshOffers()
-    {
-        foreach(var button in Offers.Children.OfType<Button>())
-            button.Visibility=ShowIf(button.Tag is not string id || !bindings.Any(read=>read().Trigger==id));
-    }
-
-    string? suggestedTrigger;
     void UpdateShortcutState()
     {
-        ShortcutState.Text=inspect?"Read only · no input sent.":
-            armed?$"Shortcuts on · {active}. Save changes to update bindings.":
-            "Shortcuts off. Save, enable control and arm shortcuts to use them.";
+        ShortcutState.Text=inspect?"Read only · no input sent":
+            armed?$"Shortcuts on  ·  {active}":"Shortcuts off  ·  Enable control and arm shortcuts";
     }
 
     void OpenShortcut(int bit)
     {
+        selectedTrigger=$"G502 bit {bit}";
         Page(ShortcutPage,new RoutedEventArgs());
-        var id=$"G502 bit {bit}";
-        var index=bindings.FindIndex(read=>read().Trigger==id);
-        if(index>=0) {FocusRule(index);return;}
-        suggestedTrigger=id;
-        AddRule.Content="+ Assign "+MouseButtons.Label(id);
-        AddRule.Focus();AddRule.BringIntoView();
-    }
-
-    void FocusRule(int index)
-    {
-        if(Rules.Children[index] is DockPanel row && row.Children[^1] is Button pick)
-        {
-            pick.Focus();
-            pick.BringIntoView();
-        }
-    }
-
-    void AddClick(object sender, RoutedEventArgs e)
-    {
-        var preferred=Binding.Triggers.OrderByDescending(t=>t==suggestedTrigger)
-            .ThenByDescending(t=>t.StartsWith("G502")== (currentDevice=="G502"));
-        var free=preferred.FirstOrDefault(t=>bindings.All(f=>f().Trigger!=t));
-        if(free==null){ Status.Text="All triggers are assigned.";return; }
-        if(suggestedTrigger!=null && free!=suggestedTrigger)
-        {
-            FocusRule(bindings.FindIndex(f=>f().Trigger==suggestedTrigger));
-            return;
-        }
-        AddBinding(new Binding(free,"Once",""));
-        suggestedTrigger=null;
-        AddRule.Content="+ Add shortcut";
-        FocusRule(bindings.Count-1);
-    }
-
-    sealed record TriggerOption(string Id)
-    {
-        public override string ToString() => MouseButtons.Label(Id);
-    }
-
-    void AddBinding(Binding b)
-    {
-        var row = new DockPanel { Margin = new Thickness(0, 5, 0, 5) };
-        var trigger = new ComboBox
-        {
-            Width = 145, SelectedValuePath = "Id",
-            ItemsSource = new[] { "Choose key" }.Concat(Binding.Triggers)
-                .Select(id => new TriggerOption(id)).ToArray(),
-            SelectedValue = b.Trigger, Margin = new Thickness(0, 0, 6, 0)
-        };
-        var mode = new ComboBox { Width = 99, ItemsSource = Binding.Modes, SelectedItem = b.Mode, Margin = new Thickness(0, 0, 6, 0) };
-        string command=b.Sequence;
-        var label=new TextBlock{TextTrimming=TextTrimming.CharacterEllipsis};
-        var sequence=new Button {Content=label,Padding=new Thickness(10,6,10,6)};
-        void Display(string value)
-        {
-            command=value;
-            label.Text=ShortcutAction.Describe(value)+"    ▾";
-            sequence.ToolTip=value.Length==0?"Browse actions":value;
-            System.Windows.Automation.AutomationProperties.SetName(sequence,ShortcutAction.Describe(value));
-        }
-        Display(command);
-        var remove = new Button { Content = "×", Width = 32, Padding = new Thickness(2), ToolTip = "Remove shortcut", Margin = new Thickness(6, 0, 0, 0) };
-        Func<Binding> get = () => new((string)trigger.SelectedValue, (string)mode.SelectedItem, command);
-        sequence.Click+=(_,_)=>PickAction(get(),Display);
-        remove.Click += (_, _) => { Rules.Children.Remove(row); bindings.Remove(get); RefreshOffers(); };
-        DockPanel.SetDock(remove, Dock.Right);
-        row.Children.Add(remove); row.Children.Add(trigger); row.Children.Add(mode); row.Children.Add(sequence);
-        bindings.Add(get); Rules.Children.Add(row);
-        trigger.SelectionChanged+=(_,_)=>RefreshOffers();
-        RefreshOffers();
-    }
-
-    void VerifyRules(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var rules = bindings.Select(f => f()).ToArray();
-            Binding.Validate(rules);
-            Status.Text = $"{rules.Length} valid bindings · {rules.Sum(b => b.DpiLevels() != null ? 1 : b.Compile().Length)} steps · No input sent.";
-        }
-        catch (Exception ex) { Status.Text = ex.Message; }
     }
 
     async void ArmClick(object sender, RoutedEventArgs e)

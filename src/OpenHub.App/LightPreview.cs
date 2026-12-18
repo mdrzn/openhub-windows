@@ -33,7 +33,7 @@ public partial class MainWindow
         IsVisibleChanged+=(_,_)=>LightingChanged();
         StateChanged+=(_,_)=>LightingChanged();
         PreviewKeyDown+=(_,e)=>{
-            if(applyCommand!=null || e.Handled)return;
+            if(e.Handled)return;
             if (e.Key!=System.Windows.Input.Key.S ||
                 System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.Control || inspect) return;
             e.Handled=true;
