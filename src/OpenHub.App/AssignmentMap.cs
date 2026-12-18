@@ -13,6 +13,32 @@ namespace OpenHub.App;
 
 public partial class MainWindow
 {
+    void AssignmentMenu(FrameworkElement target,string trigger)
+    {
+        target.ContextMenu=null;
+        if(bindings.Find(trigger) is not {} binding)return;
+
+        string key=MouseButtons.Label(trigger).Split(" · ")[0];
+        var menu=new System.Windows.Controls.ContextMenu
+        {
+            Background=Swatch("#1B2128"),BorderBrush=Swatch("#3D4954"),Padding=new Thickness(4)
+        };
+        var remove=new System.Windows.Controls.MenuItem
+        {
+            Header=$"Remove {key} assignment",
+            Style=(Style)Resources["RemoveShortcutItem"],
+            ToolTip=ShortcutAction.Describe(binding.Sequence)
+        };
+        // The context target may differ from the selected button.
+        remove.Click+=(_,_)=>{
+            if(!ReferenceEquals(bindings.Find(trigger),binding))return;
+            Assign(trigger,null);
+            if(MousePanel.IsVisible && editing>=0)MouseSummary(draft[editing]);
+        };
+        menu.Items.Add(remove);
+        target.ContextMenu=menu;
+    }
+
     void DrawAssignments()
     {
         AssignmentMap.Children.Clear();
@@ -50,6 +76,7 @@ public partial class MainWindow
                 line.Children.Add(text);
                 button.Content=line;
             }
+            AssignmentMenu(button,trigger);
             button.AllowDrop=true;
             button.DragOver+=(_,e)=>{
                 e.Handled=true;

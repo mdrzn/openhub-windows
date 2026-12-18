@@ -59,7 +59,7 @@ public partial class MainWindow : Window
         if (inspect)
         {
             FirmwareButton.IsEnabled = false;
-            Title = "OpenHub 0.16.2   /   Read-only test";
+            Title = "OpenHub 0.16.3   /   Read-only test";
             SaveProfiles.IsEnabled = Camera.IsEnabled = Headset.IsEnabled = Mic.IsEnabled = false;
             SaveProfiles.Content = "Read only";
         }

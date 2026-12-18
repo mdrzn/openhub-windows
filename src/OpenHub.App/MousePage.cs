@@ -162,6 +162,7 @@ public partial class MainWindow
             row.Children.Add(edit);
             row.Children.Add(new TextBlock { Text = title, Width = 128, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(new TextBlock { Text = (binding == null && suggestion != null ? "Suggested   ·   " : "") + detail, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = detail, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)Resources["Hint"] });
+            AssignmentMenu(row,$"G502 bit {bit}");
             MouseActions.Children.Add(row);
         }
     }

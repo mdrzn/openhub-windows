@@ -75,7 +75,9 @@ public partial class MainWindow
         Playback.SelectedItem=current?.Mode??"Once";
         paintingAssignment=false;
         UndoAssignment.IsEnabled=bindings.CanUndo;
-        RemoveAssignment.IsEnabled=current!=null;
+        RemoveAssignment.Visibility=ShowIf(current!=null);
+        RemoveAssignment.Content=$"Remove {name.Split(" · ")[0]} assignment";
+        AssignmentMenu(SelectedAssignment,selectedTrigger);
         DrawAssignments();
         if(MacroMode.IsChecked==true)PreviewCommand();
     }
