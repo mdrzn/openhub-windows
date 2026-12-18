@@ -6,7 +6,7 @@
 
 **Tune your Logitech gear from one tray app.**
 
-[Download for Windows x64](https://github.com/mdrzn/openhub-windows/releases/latest) · [Device support](#device-support) · [Screenshots](#screenshots) · [Build](#build-from-source)
+[Download for Windows x64](https://github.com/mdrzn/openhub-windows/releases/tag/v0.14.1) · [Device support](#device-support) · [Screenshots](#screenshots) · [Build](#build-from-source)
 
 ![OpenHub tour showing the device gallery, mouse assignments, lighting, keyboard painting, speakers, headset, sync and camera controls](docs/images/tour.gif)
 
@@ -16,7 +16,7 @@ Pick a device, click a lighting zone and try a colour. Paint WASD as a group, se
 
 ## Get started
 
-1. Download **OpenHub-0.14.1-win-x64.zip** from [Releases](https://github.com/mdrzn/openhub-windows/releases/latest). Extract the archive and run **OpenHub.exe**. The build includes the .NET runtime. Run it as a regular Windows user.
+1. Download **OpenHub-0.14.1-win-x64.zip** from [Releases](https://github.com/mdrzn/openhub-windows/releases/tag/v0.14.1). Extract the archive and run **OpenHub.exe**. The build includes the .NET runtime. Run it as a regular Windows user.
 2. Start in preview mode. If G HUB is installed, OpenHub can read its local settings. Review the imported profiles, application names and suggested shortcuts. Save your profile before enabling live control.
 3. Quit G HUB, including its background agent. Open the **…** menu in OpenHub and choose **Enable control**. The Desktop profile applies when no application matches.
 4. Open **Lighting**. Changes preview on connected hardware when you edit the active profile. Choose **Save lighting** to keep them or **Revert** to discard them. Use **Ctrl+Z** and **Ctrl+Y** to compare edits.
