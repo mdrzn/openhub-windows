@@ -143,17 +143,17 @@ public partial class MainWindow
     void MouseSummary(Profile profile)
     {
         MouseActions.Children.Clear();
-        foreach (var (bit, title) in new[] { (5, "G6   /   Thumb"), (8, "G9   /   Centre") })
+        foreach (var (bit, title) in new[] { (5, "G6   /   Thumb"), (6, "G7   /   Rear"), (7, "G8   /   Front"), (8, "G9   /   Centre") })
         {
             var binding = bindings.Select(f => f()).FirstOrDefault(b => b.Trigger == $"G502 bit {bit}");
-            var suggestion = profile.Suggestions.FirstOrDefault(s => s.Label == (bit == 5 ? "G6" : "G9"));
+            var suggestion = bit is 6 or 7 ? null : profile.Suggestions.FirstOrDefault(s => s.Label == (bit == 5 ? "G6" : "G9"));
             var action = binding?.Sequence ?? suggestion?.Sequence;
             string detail = action switch
             {
                 "PlayPause" => "Media play / pause",
                 null => "No OpenHub shortcut",
                 _ when action.StartsWith("CycleDpi ") => "DPI   " + action[9..].Replace(" ", "  →  "),
-                _ => action
+                _ => OpenHub.Core.Input.ShortcutAction.Describe(action)
             };
             var row = new DockPanel { Margin = new Thickness(3, 4, 0, 4) };
             var edit = new System.Windows.Controls.Button { Content = binding != null ? "Edit" : suggestion != null ? "Review" : "Assign", Width = 90, Padding = new Thickness(8, 5, 8, 5) };

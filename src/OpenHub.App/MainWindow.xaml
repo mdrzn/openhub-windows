@@ -1,5 +1,5 @@
 <Window x:Class="OpenHub.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Icon="OpenHub.ico" Title="OpenHub   /   0.16.0 Preview" UseLayoutRounding="True" Background="#111418" Foreground="#F3F4F6" WindowStyle="None" Width="1150" Height="766" MinWidth="1040" MinHeight="720" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14">
+ Icon="OpenHub.ico" Title="OpenHub   /   0.16.1 Preview" UseLayoutRounding="True" Background="#111418" Foreground="#F3F4F6" WindowStyle="None" Width="1150" Height="766" MinWidth="1040" MinHeight="720" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14">
  <Window.Resources>
   <SolidColorBrush x:Key="Inactive" Color="#272B31"/>
   <SolidColorBrush x:Key="Hint" Color="#ABB6C2"/>
@@ -129,6 +129,7 @@
  <WindowChrome.WindowChrome>
   <WindowChrome CaptionHeight="55" GlassFrameThickness="0" ResizeBorderThickness="6" CornerRadius="0" UseAeroCaptionButtons="False"/>
  </WindowChrome.WindowChrome>
+ <Grid>
  <DockPanel Name="Shell" Background="#090B0E">
   <Grid DockPanel.Dock="Top" Height="64" Background="#0C0E11">
    <StackPanel Orientation="Horizontal" Margin="21,0,0,0" VerticalAlignment="Center">
@@ -467,4 +468,37 @@
   </ScrollViewer>
   </Grid>
  </DockPanel>
+ <Border Name="ActionOverlay" Visibility="Collapsed" Background="#AD030509" Margin="0,64,0,0" KeyboardNavigation.TabNavigation="Cycle">
+  <Border Background="#171A1F" CornerRadius="16" BorderBrush="#343941" BorderThickness="1" MaxWidth="840" MaxHeight="590" Margin="20" Padding="22">
+   <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+     <Button DockPanel.Dock="Right" Content="Cancel" Click="CancelAction"/>
+     <TextBlock Name="ActionTitle" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+     <DockPanel>
+      <Button DockPanel.Dock="Right" Name="UseAction" Content="Use action" Background="{StaticResource Accent}" Foreground="#09211E" FontWeight="SemiBold" Click="AcceptAction"/>
+      <Button DockPanel.Dock="Right" Content="Clear" Click="ClearAction" Margin="6,0"/>
+      <Button DockPanel.Dock="Right" Name="UndoStep" Content="Remove last" Click="PopStep" Margin="6,0,0,0"/>
+      <TextBlock Name="ActionPreview" FontSize="15" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Accent}"/>
+     </DockPanel>
+     <Expander Name="AdvancedAction" Header="Advanced · edit command" FontSize="13" Foreground="{StaticResource Hint}" Margin="0,8,0,0">
+      <TextBox Name="ActionCode" MaxLength="1000" Margin="0,6,0,0"/>
+     </Expander>
+     <TextBlock Name="ActionHelp" Foreground="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,7,0,0"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Left" Name="ActionGroups" Width="154" Margin="0,0,18,0"/>
+    <DockPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <CheckBox DockPanel.Dock="Right" Name="MacroMode" Content="Build macro" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="White"/>
+      <TextBlock Text="Search" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{StaticResource Hint}"/>
+      <TextBox Name="ActionSearch" Height="34" AutomationProperties.Name="Search actions"/>
+     </DockPanel>
+     <WrapPanel DockPanel.Dock="Top" Name="ModifiersRow" Margin="0,0,0,8"/>
+     <ScrollViewer Name="ActionScroll" VerticalScrollBarVisibility="Auto"><WrapPanel Name="ActionChoices"/></ScrollViewer>
+    </DockPanel>
+   </DockPanel>
+  </Border>
+ </Border>
+ </Grid>
 </Window>

@@ -65,7 +65,7 @@ public static class CommunityCheck
 
     public static string ShortReply(int pid,uint page,IEnumerable<CheckResult> results)
     {
-        var lines=new List<string> { $"OpenHub 0.16.0 / Windows / 046D:{pid:X4} / {page:X4}" };
+        var lines=new List<string> { $"OpenHub 0.16.1 / Windows / 046D:{pid:X4} / {page:X4}" };
         foreach(var result in results)
         {
             lines.Add(result.Summary);
@@ -77,7 +77,7 @@ public static class CommunityCheck
 
     public static string Report(int pid,uint page,IEnumerable<CheckResult> results)
     {
-        var lines=new List<string> { "OpenHub 0.16.0 / Windows / read-only check", $"USB/HID 046D:{pid:X4}   usage {page:X4}" };
+        var lines=new List<string> { "OpenHub 0.16.1 / Windows / read-only check", $"USB/HID 046D:{pid:X4}   usage {page:X4}" };
         foreach(var result in results)
         {
             lines.Add(result.Summary);

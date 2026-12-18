@@ -126,11 +126,10 @@ public partial class MainWindow
 
     void FocusRule(int index)
     {
-        if(Rules.Children[index] is DockPanel row && row.Children.OfType<TextBox>().FirstOrDefault() is {} box)
+        if(Rules.Children[index] is DockPanel row && row.Children[^1] is Button pick)
         {
-            box.Focus();box.SelectAll();box.BringIntoView();
-            box.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
-                new Action(()=>{if(box.IsVisible){box.Focus();box.SelectAll();box.BringIntoView();}}));
+            pick.Focus();
+            pick.BringIntoView();
         }
     }
 
@@ -167,9 +166,20 @@ public partial class MainWindow
             SelectedValue = b.Trigger, Margin = new Thickness(0, 0, 6, 0)
         };
         var mode = new ComboBox { Width = 99, ItemsSource = Binding.Modes, SelectedItem = b.Mode, Margin = new Thickness(0, 0, 6, 0) };
-        var sequence = new TextBox { Text = b.Sequence, MaxLength = 1000, ToolTip = "Ctrl+C; wait 250; Ctrl+V" };
+        string command=b.Sequence;
+        var label=new TextBlock{TextTrimming=TextTrimming.CharacterEllipsis};
+        var sequence=new Button {Content=label,Padding=new Thickness(10,6,10,6)};
+        void Display(string value)
+        {
+            command=value;
+            label.Text=ShortcutAction.Describe(value)+"    ▾";
+            sequence.ToolTip=value.Length==0?"Browse actions":value;
+            System.Windows.Automation.AutomationProperties.SetName(sequence,ShortcutAction.Describe(value));
+        }
+        Display(command);
         var remove = new Button { Content = "×", Width = 32, Padding = new Thickness(2), ToolTip = "Remove shortcut", Margin = new Thickness(6, 0, 0, 0) };
-        Func<Binding> get = () => new((string)trigger.SelectedValue, (string)mode.SelectedItem, sequence.Text.Trim());
+        Func<Binding> get = () => new((string)trigger.SelectedValue, (string)mode.SelectedItem, command);
+        sequence.Click+=(_,_)=>PickAction(get(),Display);
         remove.Click += (_, _) => { Rules.Children.Remove(row); bindings.Remove(get); RefreshOffers(); };
         DockPanel.SetDock(remove, Dock.Right);
         row.Children.Add(remove); row.Children.Add(trigger); row.Children.Add(mode); row.Children.Add(sequence);

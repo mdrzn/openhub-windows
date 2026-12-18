@@ -46,6 +46,7 @@ public partial class MainWindow : Window
     public MainWindow(bool inspect = false, bool live = false, bool keys = false)
     {
         InitializeComponent();
+        InitPicker();
         MinWidth=Math.Min(MinWidth,SystemParameters.WorkArea.Width);
         MinHeight=Math.Min(MinHeight,SystemParameters.WorkArea.Height);
         Studio.SizeChanged+=(_,_)=>MonitorPane.Width=Math.Max(0,Studio.ActualWidth*.5-10);
@@ -58,7 +59,7 @@ public partial class MainWindow : Window
         if (inspect)
         {
             FirmwareButton.IsEnabled = false;
-            Title = "OpenHub 0.16.0   /   Read-only test";
+            Title = "OpenHub 0.16.1   /   Read-only test";
             SaveProfiles.IsEnabled = Camera.IsEnabled = Headset.IsEnabled = Mic.IsEnabled = false;
             SaveProfiles.Content = "Read only";
         }
