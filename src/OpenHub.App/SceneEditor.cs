@@ -20,7 +20,7 @@ public partial class MainWindow
         StartStudio("Sync lighting",true);
         var devices=new System.Windows.Controls.Primitives.UniformGrid{Rows=1,Columns=4};
         StudioBody.Children.Add(devices);
-        foreach(var id in order.Take(4)){
+        foreach(var id in order.Where(id => OpenHub.Core.DeviceCatalog.Zones(id)>0)){
             var stack=new StackPanel();
             stack.Children.Add(new System.Windows.Controls.Image{Height=86,Source=photos[id].Source,Margin=new Thickness(0,0,0,7)});
             var name=CopyText(ModelName(id),15,true);name.TextAlignment=TextAlignment.Center;

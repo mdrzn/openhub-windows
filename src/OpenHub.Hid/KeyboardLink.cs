@@ -1,3 +1,4 @@
+using OpenHub.Core;
 using HidSharp;
 using OpenHub.Core.Hidpp;
 
@@ -10,8 +11,8 @@ public sealed class KeyboardLink : IHidppTransport
 
     public KeyboardLink(HidppInterface keyboard)
     {
-        if (keyboard.ProductId != 0xC33C) throw new NotSupportedException("Expected G512");
-        var channels = DeviceList.Local.GetHidDevices(HidppEnumerator.LogitechVendorId, 0xC33C)
+        if (keyboard.ProductId != DeviceCatalog.G512) throw new NotSupportedException("Expected G512");
+        var channels = DeviceList.Local.GetHidDevices(HidppEnumerator.LogitechVendorId, DeviceCatalog.G512)
             .Where(d => d.GetMaxOutputReportLength() == 64 && d.GetReportDescriptor().OutputReports.Any(r => r.ReportID == HidppReport.VeryLongId))
             .ToArray();
         if (channels.Length != 1) throw new IOException("Connect one G512 with the RGB interface available");

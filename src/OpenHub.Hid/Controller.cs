@@ -17,13 +17,9 @@ public sealed partial class Controller
         openTestDevice = open;
     }
 
-    static readonly Dictionary<int, string> Models = new()
-    {
-        [0xC08B] = "G502",
-        [0xC33C] = "G512",
-        [0x0B1F] = "G733",
-        [0x0A78] = "G560"
-    };
+    static readonly Dictionary<int, string> Models = DeviceCatalog.All
+        .Where(d => d.Zones > 0).ToDictionary(d => d.ProductId, d => d.Model);
+    public int[] DetectedProducts { get; private set; } = [];
     readonly GHubDetector ghub = GHubDetector.ForThisMachine();
     readonly Dictionary<string, (int Dpi, int Rate)> original = [];
     readonly HashSet<string> lights = [];
@@ -103,8 +99,8 @@ public sealed partial class Controller
         {
             if (ghub.IsRunning || !original.ContainsKey("G502"))
                 throw new InvalidOperationException("Enable G502 control first.");
-            using var io = openTestDevice != null ? openTestDevice(0xc08b) :
-                new HidSharpTransport(HidppEnumerator.Find().Single(d => d.ProductId == 0xc08b).Device);
+            using var io = openTestDevice != null ? openTestDevice(DeviceCatalog.G502) :
+                new HidSharpTransport(HidppEnumerator.Find().Single(d => d.ProductId == DeviceCatalog.G502).Device);
             using var dev = new HidppDevice(io ?? throw new IOException("Mouse unavailable"), 0xff);
             var index = await Discovery.GetFeatureIndexAsync(dev, FeatureIds.AdjustableDpi);
             if (index == 0) throw new NotSupportedException("Adjustable DPI unavailable.");
@@ -146,7 +142,7 @@ public sealed partial class Controller
                 scene.Validate();
                 if (profile == null || restore || samples == null) throw new ArgumentException("Sync requires a live profile and source.");
                 var initial = scene.At(0, 0, 1, 0, default);
-                var zones = Models.Values.SelectMany(model => Enumerable.Range(0, model switch { "G512" => 1, "G560" => 4, _ => 2 })
+                var zones = Models.Values.SelectMany(model => Enumerable.Range(0, DeviceCatalog.Zones(model))
                     .Select(i => new Zone(model, i, "Fixed", initial.ToString()))).ToArray();
                 profile = profile with { Keyboard = null, Zones = zones };
             }
@@ -165,6 +161,7 @@ public sealed partial class Controller
                 throw new InvalidOperationException("G HUB is active. Hardware controls are locked.");
             }
             var devices = openTestDevice == null ? HidppEnumerator.Find() : [];
+            if (lightingOnly == null) DetectedProducts = devices.Select(d => d.ProductId).Distinct().ToArray();
             List<Reading> rows = [];
             foreach (var (pid, model) in Models)
             {

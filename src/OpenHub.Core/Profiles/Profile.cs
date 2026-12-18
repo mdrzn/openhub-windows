@@ -61,7 +61,7 @@ public record Catalog(Profile[] Profiles, bool AutoSwitch = true)
             HashSet<(string, int)> ids = [];
             foreach (var z in p.Zones)
             {
-                int count = z.Device switch { "G560" => 4, "G512" => 1, "G502" or "G733" => 2, _ => 0 };
+                int count = DeviceCatalog.Zones(z.Device);
                 if (z.Index < 0 || z.Index >= count || !ids.Add((z.Device, z.Index)))
                     throw new InvalidDataException("Invalid or repeated lighting zone.");
                 Rgb.Parse(z.Color);

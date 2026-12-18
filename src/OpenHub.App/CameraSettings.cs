@@ -29,7 +29,13 @@ sealed class CameraSettings : IDeviceSettings
         [PreserveSig] int Get(int id, out int value, out int flags);
     }
 
-    static object Find()
+    internal static bool Present()
+    {
+        try { return Find(true) is true; }
+        catch { return false; }
+    }
+
+    static object Find(bool presenceOnly = false)
     {
         var factory = (ICreateDevEnum)Activator.CreateInstance(Type.GetTypeFromCLSID(new("62BE5D10-60EB-11D0-BD3B-00A0C911CE86"))!)!;
         var category = new Guid("860BB310-5D01-11D0-BD3B-00A0C911CE86");
@@ -45,8 +51,9 @@ sealed class CameraSettings : IDeviceSettings
             var matches = items.Where(m =>
             {
                 m.GetDisplayName(null!, null, out var path);
-                return path.Contains("vid_046d&pid_082d", StringComparison.OrdinalIgnoreCase);
+                return path.Contains($"vid_046d&pid_{OpenHub.Core.DeviceCatalog.C920:x4}", StringComparison.OrdinalIgnoreCase);
             }).ToArray();
+            if (presenceOnly) return matches.Length > 0;
             if (matches.Length != 1) throw new InvalidOperationException("Connect exactly one Logitech C920 (046D:082D).");
             var iid = new Guid("56A86895-0AD4-11CE-B03A-0020AF0BA770");
             matches[0].BindToObject(null!, null, ref iid, out var filter);

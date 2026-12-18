@@ -10,7 +10,7 @@ public static class HeadsetControls
 {
     public static async Task<HeadsetState> Open(HeadsetState? change = null)
     {
-        var links = HidppEnumerator.Find().Where(k => k.ProductId == 0x0b1f).ToArray();
+        var links = HidppEnumerator.Find().Where(k => k.ProductId == DeviceCatalog.G733).ToArray();
         if (links.Length != 1) throw new InvalidOperationException("One G733 receiver is required.");
         using var io = new HidSharpTransport(links[0].Device);
         using var device = new HidppDevice(io, 0xff);

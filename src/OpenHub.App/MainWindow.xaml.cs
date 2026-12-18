@@ -28,7 +28,7 @@ public partial class MainWindow : Window
     readonly Foreground foreground;
     static Catalog Defaults()
     {
-        var devices = new Dictionary<string, int> { { "G502", 2 }, { "G512", 1 }, { "G560", 4 }, { "G733", 2 } };
+        var devices = OpenHub.Core.DeviceCatalog.All.ToDictionary(d=>d.Model,d=>d.Zones);
         var zones = devices.SelectMany(pair => Enumerable.Range(0, pair.Value).Select(i => new Zone(pair.Key, i, "Unchanged"))).ToArray();
         return new Catalog([new Profile("Desktop", "", 0, 0, zones, [])]);
     }
@@ -58,7 +58,7 @@ public partial class MainWindow : Window
         if (inspect)
         {
             FirmwareButton.IsEnabled = false;
-            Title = "OpenHub 0.14.1   /   Read-only test";
+            Title = "OpenHub 0.15.0   /   Read-only test";
             SaveProfiles.IsEnabled = Camera.IsEnabled = Headset.IsEnabled = Mic.IsEnabled = false;
             SaveProfiles.Content = "Read only";
         }
@@ -285,13 +285,14 @@ public partial class MainWindow : Window
             var currentScene = write == null ? null : scene;
             var rows = await Task.Run(() => hardware.Run(write, token: cts.Token, scene: currentScene, samples: currentScene == null ? null : () => new SceneSource(currentScene.Mode)));
             if (cts.IsCancellationRequested) return;
+            UpdateInventory(hardware.DetectedProducts, await Task.Run(CameraSettings.Present));
             ShowReadings(rows);
             if (write != null)
             {
                 sentLights.Clear(); uncertain.Clear();
                 applied = write;
                 UpdateKeyboard();
-                Status.Text = rows.All(r => r.State == "Applied") ? $"Applied {write.Name}." : "Some devices were skipped. Refresh to retry.";
+                Status.Text = rows.All(r => r.State is "Applied" or "Disconnected") ? $"Applied {write.Name}." : "Some devices were skipped. Refresh to retry.";
             }
             if (enabled && (periodic || write != null)) ApplyBass();
             if (periodic && enabled && rows.Any(r => r.State == "Connected" && unavailable.Contains(r.Model))) pending = true;

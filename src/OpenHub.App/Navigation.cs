@@ -85,11 +85,7 @@ public partial class MainWindow
             item.Click += (_,_)=>ShowDevice(id);
             Devices.Children.Add(item);
         }
-        Device("G502", "G502 HERO", "core_assets/thumbnails/g502_hero.png", "\uE962");
-        Device("G512", "G512", "g513_italian/front_ext3.png", "\uE765");
-        Device("G560", "G560", "g560/front.png", "\uE767");
-        Device("G733", "G733", "g733_0b1f/front_black.png", "\uE7F6");
-        Device("C920", "C920", "c920/front.webp", "\uE722");
+        foreach (var d in OpenHub.Core.DeviceCatalog.All) Device(d.Model,d.Title,d.Artwork,d.Glyph);
     }
 
     void FilterLighting()

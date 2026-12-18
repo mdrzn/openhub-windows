@@ -1,3 +1,4 @@
+using OpenHub.Core;
 using OpenHub.Core.Hidpp;
 using OpenHub.Core.Features;
 
@@ -16,7 +17,7 @@ public sealed partial class Controller
         try
         {
             Check();
-            var speaker = HidppEnumerator.Find().Single(d => d.ProductId == 0x0a78);
+            var speaker = HidppEnumerator.Find().Single(d => d.ProductId == DeviceCatalog.G560);
             using var io = new HidSharpTransport(speaker.Device);
             using var device = new HidppDevice(io, 0xff);
             return await G560Bass.Apply(device, level, Check);

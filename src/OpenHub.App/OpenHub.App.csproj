@@ -8,7 +8,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>OpenHub.App</RootNamespace>
     <AssemblyName>OpenHub</AssemblyName>
-    <Version>0.14.1</Version>
+    <Version>0.15.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="OpenHub.ico" />

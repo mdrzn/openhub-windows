@@ -20,7 +20,11 @@ public partial class MainWindow
     readonly Dictionary<string,List<M.RadialGradientBrush>> cardLights=[];
     readonly Dictionary<string,Image> photos=[];
     readonly StackPanel boardColours=new(){Orientation=Orientation.Horizontal};
-    readonly string[] order=["G502","G512","G560","G733","C920"];
+    readonly string[] order=OpenHub.Core.DeviceCatalog.All.Select(d=>d.Model).ToArray();
+    readonly Dictionary<string,Button> deviceCards=[];
+    string[] visibleModels=[];
+    HashSet<string>? connected;
+    int unknownCount;
     string? hero;
     string? renderedBoard;
     string? stageSignature;
@@ -48,6 +52,7 @@ public partial class MainWindow
         grain.Freeze();
         Grain.Fill=new M.ImageBrush(grain){TileMode=M.TileMode.Tile,ViewportUnits=M.BrushMappingMode.Absolute,Viewport=new Rect(0,0,128,128)};
         foreach(var id in order)MakeCard(id);
+        LayoutDevices();
         PreviewKeyDown+=(_,e)=>{
             if(Profiles.IsDropDownOpen)return;
             if(e.SystemKey==System.Windows.Input.Key.Left && System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.Alt)
@@ -71,10 +76,10 @@ public partial class MainWindow
         HomeClick(this,new RoutedEventArgs());
         if(!enabled && !resumeLive)OptionsBar.Visibility=Visibility.Visible;
     }
-    static string ModelName(string id)=>id=="G502"?"G502 HERO":id;
+    static string ModelName(string id)=>OpenHub.Core.DeviceCatalog.All.Single(d=>d.Model==id).Title;
     void MakeCard(string id)
     {
-        int n=Array.IndexOf(order,id);
+
         var grid=new Grid{Margin=new Thickness(19,15,19,15)};
         grid.RowDefinitions.Add(new(){Height=GridLength.Auto});
         grid.RowDefinitions.Add(new());
@@ -114,8 +119,8 @@ public partial class MainWindow
         var button=new Button{Content=grid,Margin=new Thickness(6),Style=(Style)Resources["Tile"]};
         System.Windows.Automation.AutomationProperties.SetName(button,ModelName(id));
         button.Click+=(_,_)=>ShowDevice(id);
-        Grid.SetRow(button,n<2?0:1);Grid.SetColumn(button,n<2?n:n-2);Grid.SetColumnSpan(button,n==1?2:1);
-        Gallery.Children.Add(button);
+        deviceCards[id]=button;
+        CardGrid.Children.Add(button);
     }
 
     void HomeClick(object sender,RoutedEventArgs e)=>Browse(null);
@@ -125,6 +130,7 @@ public partial class MainWindow
         CloseStudio();
         listening?.Cancel();
         hero=id;currentDevice=id??"home";
+        LayoutDevices();
         Workspace.Visibility=EditorFooter.Visibility=Visibility.Collapsed;
         KeyboardTools.Visibility=LightPanel.Visibility=Visibility.Collapsed;
         Gallery.Visibility=ShowIf(id==null);Showcase.Visibility=ShowIf(id!=null);
@@ -139,7 +145,7 @@ public partial class MainWindow
         stageSignature=null;
         UpdateKeyboard();LightingChanged();UpdateGallery();
         if(SystemParameters.ClientAreaAnimation && IsVisible)
-            (id==null?Gallery:Stage).BeginAnimation(OpacityProperty,new DoubleAnimation(.55,1,TimeSpan.FromMilliseconds(165)){FillBehavior=FillBehavior.Stop});
+            (id==null?CardGrid:Stage).BeginAnimation(OpacityProperty,new DoubleAnimation(.55,1,TimeSpan.FromMilliseconds(165)){FillBehavior=FillBehavior.Stop});
     }
 
     void BackClick(object sender,RoutedEventArgs e)
@@ -149,9 +155,9 @@ public partial class MainWindow
     }
     void CycleDevice(object sender,RoutedEventArgs e)
     {
-        if(hero==null)return;
-        int n=Array.IndexOf(order,hero);
-        ShowDevice(order[(n+order.Length+(sender==PreviousDevice?-1:1))%order.Length]);
+        if(hero==null || visibleModels.Length==0)return;
+        int n=Array.IndexOf(visibleModels,hero);
+        ShowDevice(visibleModels[(n+visibleModels.Length+(sender==PreviousDevice?-1:1))%visibleModels.Length]);
     }
     void HeroClick(object sender,System.Windows.Input.MouseButtonEventArgs e)=>OpenEditor(Primary,e);
     void OpenEditor(object sender,RoutedEventArgs e)
@@ -249,7 +255,7 @@ public partial class MainWindow
     void UpdateGallery()
     {
         Options.ToolTip=Mode.Text+" · Device control and status";
-        if(photos.Count!=5 || Studio.Visibility==Visibility.Visible || Workspace.Visibility==Visibility.Visible || editing<0 || editing>=draft.Length)return;
+        if(photos.Count!=order.Length || Studio.Visibility==Visibility.Visible || Workspace.Visibility==Visibility.Visible || editing<0 || editing>=draft.Length)return;
         var keyboard=new[]{look.Base}.Concat(look.Paint?.Overrides.Values??Enumerable.Empty<string>()).Distinct().ToArray();
         DrawBoardPhoto(keyboard);
         UpdateMousePhoto();
@@ -263,7 +269,8 @@ public partial class MainWindow
                 "G560"=>"Bass "+BassState+"  ·  "+(BassMode switch{"70"=>"Day","35"=>"Night","Auto"=>"Auto",_=>"Manual"}),
                 "C920"=>"Camera controls",
                 _=>status};
-            if(unavailable.Contains(id))summaries[id].Text=status;
+            if(connected!=null && !connected.Contains(id))summaries[id].Text="Offline";
+            else if(unavailable.Contains(id))summaries[id].Text=status;
             summaries[id].ToolTip=status;
             dockText[id].Text=summaries[id].Text;
             if(cardLights.TryGetValue(id,out var halo))

@@ -1,5 +1,5 @@
 <Window x:Class="OpenHub.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Icon="OpenHub.ico" Title="OpenHub   /   0.14.1 Preview" UseLayoutRounding="True" Background="#111418" Foreground="#F3F4F6" WindowStyle="None" Width="1150" Height="766" MinWidth="1040" MinHeight="720" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14">
+ Icon="OpenHub.ico" Title="OpenHub   /   0.15.0 Preview" UseLayoutRounding="True" Background="#111418" Foreground="#F3F4F6" WindowStyle="None" Width="1150" Height="766" MinWidth="1040" MinHeight="720" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14">
  <Window.Resources>
   <SolidColorBrush x:Key="Inactive" Color="#272B31"/>
   <SolidColorBrush x:Key="Hint" Color="#ABB6C2"/>
@@ -177,10 +177,18 @@
    </DockPanel>
   </Border>
   <Grid>
-   <Grid Name="Gallery" Margin="10,6,10,10">
+   <DockPanel Name="Gallery" Margin="10,6,10,10">
+    <DockPanel DockPanel.Dock="Bottom" Margin="6,4">
+     <Button DockPanel.Dock="Right" Content="Refresh" Click="RefreshClick" Background="Transparent"/>
+     <CheckBox DockPanel.Dock="Right" Name="Offline" Click="OfflineClick" Content="Show offline" Foreground="{StaticResource Hint}" VerticalAlignment="Center" Margin="14,0"/>
+     <TextBlock Name="Inventory" VerticalAlignment="Center" Foreground="{StaticResource Hint}"/>
+    </DockPanel>
+    <Grid>
+     <TextBlock Name="EmptyGallery" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20"/>
+     <Grid Name="CardGrid">
     <Grid.RowDefinitions><RowDefinition Height="1.15*"/><RowDefinition/></Grid.RowDefinitions>
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-   </Grid>
+   </Grid></Grid></DockPanel>
    <Grid Name="Showcase" Visibility="Collapsed">
     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="105"/></Grid.RowDefinitions>
     <Grid Name="Stage" ClipToBounds="True">
