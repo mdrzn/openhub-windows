@@ -8,6 +8,20 @@ using OpenHub.Core.Features;
 using OpenHub.Core.Hidpp;
 using OpenHub.Hid;
 
+if (args is ["community-check"])
+{
+    foreach (var endpoint in HidppEnumerator.Find())
+    {
+        try
+        {
+            var results = await CommunityCheck.Run(endpoint, false, null, CancellationToken.None);
+            Console.WriteLine(CommunityCheck.Report(endpoint.ProductId, endpoint.UsagePage, results));
+        }
+        catch { Console.WriteLine($"Interface {endpoint.ProductId:X4} unavailable"); }
+    }
+    return 0;
+}
+
 if (args is ["test-desktop", "--apply"])
 {
     try { return await HardwareCheck.Run(); }

@@ -16,6 +16,7 @@ public partial class MainWindow
     Action? stopVideo;
     void CloseStudio()
     {
+        supportSession?.Cancel();supportSession?.Dispose();supportSession=null;
         stopVideo?.Invoke();stopVideo=null;
         Studio.Visibility=Visibility.Collapsed;
         StudioBody.Children.Clear();StudioFooter.Children.Clear();StudioTabs.Children.Clear();

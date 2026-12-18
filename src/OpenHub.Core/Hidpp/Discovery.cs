@@ -28,7 +28,7 @@ public static class Discovery
         return new FeatureInfo(response[0], featureId, response[1], response[2]);
     }
 
-    public static async Task<FeatureMap> ReadFeatureMapAsync(HidppDevice device)
+    public static async Task<FeatureMap> ReadFeatureMapAsync(HidppDevice device, CancellationToken token = default)
     {
         var features = new List<FeatureInfo> { new(RootIndex, FeatureIds.Root, 0, 0) };
         byte setIndex = await GetFeatureIndexAsync(device, FeatureIds.FeatureSet);
@@ -37,6 +37,7 @@ public static class Discovery
         int count = (await device.CallAsync(setIndex, 0x00))[0];
         for (int i = 1; i <= count; i++)
         {
+            token.ThrowIfCancellationRequested();
             var r = await device.CallAsync(setIndex, 0x01, (byte)i);
             ushort id = (ushort)(r[0] << 8 | r[1]);
             var feature = new FeatureInfo((byte)i, id, r[2], r[3]);

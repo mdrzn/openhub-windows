@@ -1,0 +1,49 @@
+name: Device support
+description: Share a read-only discovery result or request a new device
+title: "[Device] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues for your model first. You can add results to an existing issue.
+        This form is public. Omit serial numbers, personal details, raw probes, logs and USB captures.
+  - type: input
+    id: model
+    attributes:
+      label: Model and variant
+      description: Include the keyboard layout if relevant.
+      placeholder: G915 TKL, ISO UK
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection used for this check
+      options:
+        - USB cable
+        - LIGHTSPEED
+        - Unifying
+        - Bolt
+        - Bluetooth
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Discovery report
+      description: Paste only the reviewed text from Devices → Device support → Copy report. If no interface appeared, tell us here.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: priority
+    attributes:
+      label: Which control would you use most?
+      placeholder: I would like to remap the thumb button.
+  - type: checkboxes
+    id: followup
+    attributes:
+      label: Follow-up
+      options:
+        - label: I can test a future preview on this device and reply here.

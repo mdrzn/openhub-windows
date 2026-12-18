@@ -39,6 +39,18 @@ This preview targets specific USB devices. Check the product ID in Windows Devic
 
 **Artwork.** Device photos in these screenshots come from a local G HUB installation. They are not bundled in the executable. OpenHub also checks `%APPDATA%\OpenHub\Artwork` for local images named `front_hero.png`, `side_hero.png`, `G502.png`, `G512.png`, `G560.png`, `G733.png` and `C920.png`. Lighting overlays depend on the matching image layout.
 
+### Help test a device (0.16 preview builds)
+
+The gallery shows supported hardware detected on this PC. Choose **Show offline** to browse the rest of the catalog. **Refresh** checks for changes immediately. Unknown product IDs never enable hardware controls.
+
+1. Leave live control off. Wake your device and open **Devices → Device support**. Pick the matching Logitech interface. Unverified products appear first. Use **Rescan** after connecting a device.
+2. Run **Check this device** for a cable or dedicated interface. Try **Check devices on a shared receiver** for a shared receiver. This reads slots 1–6, including other paired devices that respond. Standard HID devices and webcams may have no HID++ interface.
+3. Choose **Run read-only checks**. A stable result means two protocol and feature-table reads agreed. It does not validate button mappings, lighting or any other control. A timeout can mean sleep, an empty slot or an unsupported protocol.
+4. Review the report. It contains product and usage codes, protocol versions, addresses, feature metadata and check results. This combination can reveal your hardware setup. Remove unrelated slots before posting. No report is sent automatically.
+5. Choose **Copy short reply** for a chat or Reddit reply, **Copy report** for full details, or **Save .txt** for an attachment. Reply wherever you found OpenHub. Mention the device model, how it connects and which control you need. No GitHub account is required for these options.
+
+If you prefer GitHub, search [existing issues](https://github.com/mdrzn/openhub-windows/issues) and add a comment or open a **Device support** issue. Include the model, connection, most useful missing control and whether you can test it. If nothing appeared, report that instead.
+
 ## Screenshots
 
 Click any screenshot to view it at full size. The tour uses a sample Desktop profile.
