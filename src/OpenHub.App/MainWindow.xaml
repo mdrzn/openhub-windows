@@ -1,0 +1,461 @@
+<Window x:Class="OpenHub.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Icon="OpenHub.ico" Title="OpenHub   /   0.14.1 Preview" UseLayoutRounding="True" Background="#111418" Foreground="#F3F4F6" WindowStyle="None" Width="1150" Height="766" MinWidth="1040" MinHeight="720" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Inactive" Color="#272B31"/>
+  <SolidColorBrush x:Key="Hint" Color="#ABB6C2"/>
+  <SolidColorBrush x:Key="Accent" Color="#60EACD"/>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#272B31"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="Padding" Value="15,8"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".8"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".4"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Background" Value="#111418"/><Setter Property="Foreground" Value="White"/><Setter Property="CaretBrush" Value="White"/>
+   <Setter Property="BorderBrush" Value="#38424E"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="8,4"/>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+    <Border x:Name="Row" Background="#252B33" Padding="10,7"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="#36594F"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="MinHeight" Value="32"/>
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+    <Grid>
+     <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+       <Border x:Name="Bg" CornerRadius="5" Background="#272B31">
+        <Path Data="M0 0 L4 4 L8 0" Stroke="#CED6DE" StrokeThickness="1.4" Margin="0,0,10,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+       </Border>
+       <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="#38424E"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></ToggleButton.Template>
+     </ToggleButton>
+     <ContentPresenter IsHitTestVisible="False" Margin="10,0,22,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+     <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
+      <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,3" Background="#252B33" Padding="3" CornerRadius="6" BorderThickness="1" BorderBrush="#414C56">
+       <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+      </Border>
+     </Popup>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="Padding" Value="12,9"/><Setter Property="Foreground" Value="#CDD5DF"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#252B33"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="#60EACD"/><Setter Property="Background" Value="#183832"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Button" x:Key="Caption" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="0"/><Setter Property="Width" Value="40"/><Setter Property="Height" Value="36"/><Setter Property="Background" Value="Transparent"/>
+   <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#343940"/></Trigger></Style.Triggers>
+  </Style>
+  <Style TargetType="Button" x:Key="Step" BasedOn="{StaticResource Caption}"><Setter Property="Background" Value="#252A30"/><Setter Property="Width" Value="36"/></Style>
+  <Style TargetType="Button" x:Key="Tile">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="#17191D"/>
+   <Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#24272C"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Name="TileSurface" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Background="{TemplateBinding Background}" CornerRadius="13" ClipToBounds="True"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TileSurface" Property="Background" Value="#202429"/><Setter TargetName="TileSurface" Property="BorderBrush" Value="#59897F"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TileSurface" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Button" x:Key="DockItem">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="BorderBrush" Value="Transparent"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Name="Surface" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,3,0,0" Background="{TemplateBinding Background}" Padding="9,0"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#23282E"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Slider">
+   <Setter Property="Height" Value="28"/><Setter Property="MinWidth" Value="56"/>
+   <Setter Property="IsMoveToPointEnabled" Value="True"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+    <Grid Background="Transparent">
+     <Track x:Name="PART_Track" VerticalAlignment="Center">
+      <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border CornerRadius="3" Height="5" Background="{StaticResource Accent}"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+      <Track.Thumb><Thumb Width="16" Height="16" Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="#ECF9F6" Stroke="{StaticResource Accent}" StrokeThickness="3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border CornerRadius="3" Height="5" Background="#363D47"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+     </Track>
+    </Grid>
+    <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".32"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Foreground" Value="White"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <StackPanel Orientation="Horizontal" Background="Transparent">
+     <Border Name="Rail" Width="30" Height="17" CornerRadius="9" Background="#454C56" Margin="0,0,7,0">
+      <Ellipse Name="Handle" Height="11" Width="11" Fill="White" HorizontalAlignment="Left" Margin="3,0"/>
+     </Border><ContentPresenter VerticalAlignment="Center"/>
+    </StackPanel>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Rail" Property="Background" Value="{StaticResource Accent}"/><Setter TargetName="Handle" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="Handle" Property="Fill" Value="#112322"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="9"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Track Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
+     <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+     <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#404851" CornerRadius="3" Margin="1,2"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+     <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+    </Track>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="55" GlassFrameThickness="0" ResizeBorderThickness="6" CornerRadius="0" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <DockPanel Name="Shell" Background="#090B0E">
+  <Grid DockPanel.Dock="Top" Height="64" Background="#0C0E11">
+   <StackPanel Orientation="Horizontal" Margin="21,0,0,0" VerticalAlignment="Center">
+    <Path Data="M 0,7 Q 0,0 7,0 H19 V6 H8 Q6,6 6,8 V19 H0 Z M 8,25 V19 H17 Q19,19 19,17 V6 H25 V18 Q25,25 18,25 Z" Fill="{StaticResource Accent}" VerticalAlignment="Center"/>
+    <TextBlock Text="OpenHub" Margin="9,0,23,1" FontSize="22" FontWeight="Bold"/>
+    <StackPanel Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+     <Button Name="HomeTab" ToolTip="All devices" Content="Devices" Click="HomeClick" Background="Transparent" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+     <Button Name="SyncButton" Content="Sync lighting" Click="SceneClick" Background="Transparent" Foreground="{StaticResource Hint}"/>
+     <Button Name="FirmwareButton" Content="Firmware Center" Click="FirmwareClick" Background="Transparent" Foreground="{StaticResource Hint}"/>
+    </StackPanel>
+   </StackPanel>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+    <Button Name="Manage" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18" ToolTip="Manage profiles" Click="Navigate" Background="Transparent"/>
+    <ComboBox Name="Profiles" Width="140" SelectionChanged="Selected" ToolTip="Profile to edit"/>
+    <Button Name="Options" Content="&#xE712;" Background="Transparent" FontFamily="Segoe MDL2 Assets" FontSize="17" Click="ToggleOptions" ToolTip="Device control and status"/>
+    <Rectangle Width="1" Height="22" Fill="#393E44" Margin="2,0,7,0"/>
+    <Button Name="Min" Content="&#xE921;" Style="{StaticResource Caption}" Click="WindowButton" ToolTip="Minimize"/>
+    <Button Name="Max" Content="&#xE922;" Style="{StaticResource Caption}" Click="WindowButton" ToolTip="Maximize or restore"/>
+    <Button Name="Exit" Content="&#xE8BB;" Style="{StaticResource Caption}" Click="WindowButton" ToolTip="Close"/>
+   </StackPanel>
+  </Grid>
+  <Border Name="OptionsBar" DockPanel.Dock="Top" Visibility="Collapsed" Background="#181B20" Padding="18,6">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Name="ReleaseLive" Visibility="Collapsed" Content="Release devices" Click="ControlClick"/>
+    <Button DockPanel.Dock="Right" Name="Control" Content="Enable control" Click="ControlClick"/>
+    <Button DockPanel.Dock="Right" Content="Refresh" Click="RefreshClick" Background="Transparent"/>
+    <TextBlock x:Name="Mode" VerticalAlignment="Center" Foreground="{StaticResource Accent}" Margin="0,0,16,0"/>
+    <TextBlock Text="{Binding Text,ElementName=Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Hint}"/>
+   </DockPanel>
+  </Border>
+  <Border Name="EditorFooter" DockPanel.Dock="Bottom" Background="#111418" Padding="24,14" BorderBrush="#2A3037" BorderThickness="0,1,0,0">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" x:Name="SaveProfiles" Content="Save profiles" Click="SaveClick" Margin="8,0,0,0" Foreground="#10241E" Background="{StaticResource Accent}" FontWeight="SemiBold"/>
+
+    <TextBlock DockPanel.Dock="Left" x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Hint}" Margin="0,0,10,0"/>
+    <DockPanel Name="LightFooter" Visibility="Collapsed">
+     <Button DockPanel.Dock="Right" Name="KeepLight" Content="Save lighting" ToolTip="Save lighting for this device only  ·  Ctrl+S" Click="KeepLighting" Background="{StaticResource Accent}" Foreground="#10241E" FontWeight="SemiBold" Margin="8,0,0,0"/>
+     <Button DockPanel.Dock="Right" Name="RevertLight" Content="Revert" Click="RevertLighting" ToolTip="Restore saved lighting for this device" Margin="8,0,0,0"/>
+     <Button DockPanel.Dock="Right" Name="CompareLight" Content="Compare" Click="CompareLighting"/>
+     <Ellipse Name="LightDot" Width="9" Height="9" Margin="0,0,12,0"/>
+     <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+      <TextBlock Name="LightState" FontWeight="SemiBold"/>
+      <TextBlock Name="LightNote" Foreground="{StaticResource Hint}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+    </DockPanel>
+   </DockPanel>
+  </Border>
+  <Grid>
+   <Grid Name="Gallery" Margin="10,6,10,10">
+    <Grid.RowDefinitions><RowDefinition Height="1.15*"/><RowDefinition/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+   </Grid>
+   <Grid Name="Showcase" Visibility="Collapsed">
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="105"/></Grid.RowDefinitions>
+    <Grid Name="Stage" ClipToBounds="True">
+     <Rectangle>
+      <Rectangle.Fill><RadialGradientBrush Center=".69,.52" GradientOrigin=".69,.52" RadiusX=".58" RadiusY=".74">
+       <GradientStop x:Name="AuraCore" Color="#126178"/><GradientStop x:Name="AuraEdge" Offset=".55" Color="#0E2A33"/><GradientStop Offset="1" Color="#090B0E"/>
+      </RadialGradientBrush></Rectangle.Fill>
+     </Rectangle>
+     <Rectangle>
+      <Rectangle.Fill><RadialGradientBrush Center=".67,.74" GradientOrigin=".67,.74" RadiusX=".52" RadiusY=".21">
+       <GradientStop x:Name="FloorLight" Color="#7752DAF9"/><GradientStop Offset="1" Color="#00000000"/>
+      </RadialGradientBrush></Rectangle.Fill>
+     </Rectangle>
+     <Rectangle Name="Grain" Opacity=".032" IsHitTestVisible="False"/>
+     <Rectangle VerticalAlignment="Bottom" Height="104">
+      <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00000000"/><GradientStop Offset="1" Color="#E4090B0E"/></LinearGradientBrush></Rectangle.Fill>
+     </Rectangle>
+     <Grid Margin="38,18,30,30">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="31*"/><ColumnDefinition Width="69*"/></Grid.ColumnDefinitions>
+      <Grid>
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,16,0,0">
+        <Button Content="&#xE76B;" Name="PreviousDevice" Style="{StaticResource Step}" Click="CycleDevice" ToolTip="Previous device"/>
+        <Button Content="&#xE76C;" Name="NextDevice" Style="{StaticResource Step}" Click="CycleDevice" Margin="9,0,0,0" ToolTip="Next device"/>
+       </StackPanel>
+       <StackPanel VerticalAlignment="Center" Margin="0,58,0,0">
+       <TextBlock Name="HeroName" FontSize="76" FontWeight="Bold"/>
+       <TextBlock Name="HeroInfo" Height="31" TextTrimming="CharacterEllipsis" FontSize="21" Foreground="#C5C9CE" TextWrapping="NoWrap"/>
+       <StackPanel Name="HeroSwatches" Height="22" Orientation="Horizontal" Margin="0,16,0,6"/>
+       <WrapPanel Height="50" Margin="0,16,0,0">
+        <Button Name="Primary" Click="OpenEditor" Background="{StaticResource Accent}" Foreground="#061819" Padding="19,13" FontWeight="SemiBold"/>
+        <Button Name="Secondary" Click="OpenEditor" Background="Transparent" Padding="9,13" Margin="4,0,0,0"/>
+       </WrapPanel>
+       </StackPanel>
+      </Grid>
+      <Grid Grid.Column="1" Margin="8,15,0,22">
+       <Image Source="{Binding Source,ElementName=HeroImage}" Stretch="Uniform" RenderTransformOrigin=".5,.5" RenderTransform="{Binding RenderTransform,ElementName=HeroImage}" Opacity=".84" IsHitTestVisible="False">
+        <Image.Effect><DropShadowEffect ShadowDepth="21" BlurRadius="29" Direction="270" Opacity=".96"/></Image.Effect>
+       </Image>
+       <Image Name="HeroImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin=".5,.5" Cursor="Hand" MouseLeftButtonUp="HeroClick">
+
+       </Image>
+      </Grid>
+     </Grid>
+    </Grid>
+    <UniformGrid Name="Devices" Columns="5" Rows="1" Grid.Row="1" Background="#101216"/>
+   </Grid>
+  <DockPanel Name="Studio" Visibility="Collapsed" Margin="26,18,26,20">
+   <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+    <Button Name="StudioBack" FontFamily="Segoe MDL2 Assets" Content="&#xE72B;" Click="ReturnStudio" ToolTip="Back  ·  Alt+Left" Padding="12,9" FontSize="17"/>
+    <StackPanel Name="StudioTabs" DockPanel.Dock="Right" Orientation="Horizontal"/>
+    <TextBlock Name="StudioTitle" VerticalAlignment="Center" FontSize="25" FontWeight="SemiBold" Margin="14,0"/>
+   </DockPanel>
+   <StackPanel DockPanel.Dock="Bottom" Name="StudioFooter"/>
+   <Border Name="MonitorPane" DockPanel.Dock="Left" Visibility="Collapsed" Background="#090B0E" Margin="0,0,16,12" CornerRadius="14">
+    <Image Name="VideoFrame" Stretch="Uniform"/>
+   </Border>
+   <ScrollViewer Name="StudioScroll" VerticalScrollBarVisibility="Auto">
+    <StackPanel Name="StudioBody"/>
+   </ScrollViewer>
+  </DockPanel>
+  <ScrollViewer x:Name="Workspace" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+   <StackPanel x:Name="Editor" Margin="26,20">
+    <DockPanel Margin="0,0,0,16">
+     <StackPanel DockPanel.Dock="Right" x:Name="Tabs" Orientation="Horizontal" HorizontalAlignment="Right">
+       <WrapPanel x:Name="Actions" Margin="0,0,5,0">
+        <Button x:Name="Camera" Content="Camera controls" Click="ManualClick"/>
+        <Button x:Name="Headset" Content="Power" Click="HeadsetClick" Margin="0,0,8,0"/>
+        <Button x:Name="Mic" Content="Microphone level" Click="ManualClick"/>
+       </WrapPanel>
+      <Button Name="AudioPage" Content="Sound" Click="SoundClick" Margin="0,0,5,0" Visibility="Collapsed"/>
+      <Button x:Name="MousePage" Content="Overview" Click="Page" Margin="0,0,5,0"/>
+      <Button x:Name="ShortcutPage" Content="Shortcuts" Click="Page" Margin="0,0,5,0"/>
+      <Button x:Name="LightPage" Content="Lighting" Click="Page"/>
+     </StackPanel>
+     <Button Name="BackButton" Content="&#xE72B;" Click="BackClick" FontFamily="Segoe MDL2 Assets" FontSize="17" Padding="12,9" Margin="0,0,10,0" ToolTip="Back  ·  Alt+Left"/>
+     <TextBlock x:Name="Heading" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Border x:Name="Management" Visibility="Collapsed" Background="#171A1F" CornerRadius="14" Padding="20">
+     <StackPanel>
+      <CheckBox x:Name="Auto" Content="Switch profiles with the foreground application" Foreground="White"/>
+      <TextBlock Text="Desktop is the fallback. Choose a profile in the top bar to edit its application." TextWrapping="Wrap" Foreground="{StaticResource Hint}" Margin="0,10"/>
+      <TextBox x:Name="Exe" Margin="0,6,0,10" ToolTip="Application executable"/>
+      <WrapPanel>
+       <Button Content="Add application" Click="AddProfile" Margin="0,0,8,0"/>
+       <Button Content="Import G HUB" Click="ImportClick" Margin="0,0,8,0"/>
+       <Button Content="Import all profiles" x:Name="ImportAll" Click="ImportClick" Margin="0,0,8,0"/>
+       <Button x:Name="Remove" Content="Remove profile" Click="RemoveClick"/>
+      </WrapPanel>
+     </StackPanel>
+    </Border>
+    <TextBlock x:Name="Warnings" Foreground="#FFD089" TextWrapping="Wrap" Margin="0,8"/>
+    <StackPanel x:Name="Product">
+     <Border Name="DeviceCard" Background="#171A1F" CornerRadius="14" Padding="20,18" Margin="0,0,0,14">
+      <DockPanel>
+       <Image DockPanel.Dock="Left" x:Name="Art" Width="175" Height="108" Margin="0,0,20,0" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <StackPanel VerticalAlignment="Center">
+       <DockPanel>
+        <TextBlock x:Name="ProductState" DockPanel.Dock="Right" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="ProductTitle" FontSize="18" FontWeight="SemiBold"/>
+       </DockPanel>
+       <Viewbox Name="KeyView" MaxHeight="287" Margin="0,-14,0,5" Stretch="Uniform" Visibility="Collapsed">
+        <Grid Width="804" Height="294" Name="Board" Background="Transparent" Cursor="Cross"
+              MouseLeftButtonDown="StartBox" MouseMove="MoveBox" MouseLeftButtonUp="EndBox" LostMouseCapture="CancelBox" MouseRightButtonUp="EraseKey">
+         <Canvas Name="KeyLight" Width="804" Height="294" IsHitTestVisible="False"/>
+         <Image Name="KeyBody" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+         <Canvas Name="KeyCaps" Width="804" Height="294" IsHitTestVisible="False"/>
+         <Canvas IsHitTestVisible="False"><Rectangle Name="Marquee" Visibility="Collapsed" Stroke="{StaticResource Accent}" Fill="#2876E5BE" RadiusX="3" RadiusY="3" StrokeThickness="1.5"/></Canvas>
+        </Grid>
+       </Viewbox>
+       <TextBlock x:Name="ProductHelp" TextWrapping="Wrap" Foreground="{StaticResource Hint}" Margin="0,14,0,0"/>
+       <TextBlock Name="BoardHint" Visibility="Collapsed" Foreground="{StaticResource Hint}" TextWrapping="Wrap" FontSize="13" Margin="0,5,0,0"/>
+       <WrapPanel Name="BassTools" Visibility="Collapsed" Margin="0,10,0,0">
+        <TextBlock Text="Subwoofer" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <ComboBox Name="BassChoice" Width="184" SelectionChanged="SelectBass" ToolTip="Applies immediately to all profiles"/>
+        <TextBlock Name="BassInfo" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Hint}"/>
+       </WrapPanel>
+      </StackPanel>
+      </DockPanel>
+     </Border>
+    </StackPanel>
+    <Border Name="KeyboardTools" Visibility="Collapsed" Background="#171A1F" CornerRadius="14" Padding="15,12">
+     <StackPanel>
+      <DockPanel>
+       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+        <Button Name="UndoInk" Content="Undo" ToolTip="Undo lighting change (Ctrl+Z)" Padding="11,6" Click="HistoryClick"/>
+        <Button Name="RedoInk" Content="Redo" ToolTip="Redo lighting change (Ctrl+Y)" Padding="11,6" Margin="5,0,0,0" Click="HistoryClick"/>
+       </StackPanel>
+       <StackPanel Orientation="Horizontal">
+        <TextBlock Text="Effect" VerticalAlignment="Center" Foreground="{StaticResource Hint}" Margin="0,0,10,0"/>
+        <ComboBox Name="EffectMenu" Width="125" SelectionChanged="EffectSelected"/>
+        <StackPanel Name="TimingPanel" Orientation="Horizontal" Visibility="Collapsed">
+         <TextBlock Text="Period" Margin="12,0,4,0" VerticalAlignment="Center" Foreground="{StaticResource Hint}"/>
+         <TextBox Name="Seconds" Width="52" VerticalContentAlignment="Center" ToolTip="Seconds per cycle" LostFocus="TimingChanged" KeyDown="TimingKey"/>
+         <TextBlock Text="s" Margin="4,0,12,0" VerticalAlignment="Center"/>
+         <Slider Name="Strength" Width="86" VerticalAlignment="Center" Minimum="1" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="StrengthChanged" ToolTip="Brightness"/>
+         <TextBlock Name="PowerLabel" VerticalAlignment="Center" Margin="6,0,0,0"/>
+        </StackPanel>
+       </StackPanel>
+      </DockPanel>
+      <WrapPanel Name="GroupBar" Margin="0,9,0,2"/>
+      <DockPanel Margin="0,3,0,5">
+       <Button DockPanel.Dock="Right" Name="EraseSelection" Content="Reset keys" Padding="10,5" ToolTip="Remove selected accents and reveal the base effect" Click="ResetSelected"/>
+       <Button DockPanel.Dock="Right" Name="ByColour" Content="By colour  ▾" Click="PickGroup" Padding="10,5" Margin="0,0,6,0" ToolTip="Select all keys with the same colour"/>
+       <TextBlock Name="SelectionLabel" TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <WrapPanel Name="Palette" VerticalAlignment="Center"/>
+     </StackPanel>
+    </Border>
+    <StackPanel x:Name="MousePanel">
+     <Border CornerRadius="14" Padding="20,17"><Border.Background><RadialGradientBrush Center=".26,.5" GradientOrigin=".26,.5" RadiusX=".37" RadiusY=".75"><GradientStop Color="#274346"/><GradientStop Color="#16191E" Offset="1"/></RadialGradientBrush></Border.Background>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <StackPanel>
+        <TextBlock Text="G502 HERO" FontWeight="SemiBold" FontSize="20"/>
+        <TextBlock x:Name="MouseLive" Text="Reading device…" Foreground="{StaticResource Hint}" Margin="0,3,0,0"/>
+        <Viewbox Height="298" Stretch="Uniform">
+         <Canvas Width="380" Height="300" x:Name="MapCanvas">
+          <Ellipse Canvas.Left="85" Canvas.Top="14" Width="215" Height="271" Fill="#14191F"/>
+          <Path Stroke="#52606A" StrokeThickness="1.5" Data="M186,0 L186,27 M154,28 L225,28 Q266,39 269,108 L277,201 Q270,266 218,283 L170,283 Q135,274 125,246 L94,241 L86,227 L103,191 L114,107 L121,65 Z">
+           <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#46515E" Offset="0"/><GradientStop Color="#252D36" Offset=".55"/><GradientStop Color="#10141A" Offset="1"/></LinearGradientBrush></Path.Fill>
+          </Path>
+          <Path Fill="#333E48" Stroke="#10161D" StrokeThickness="3" Data="M154,29 L182,29 L182,126 L133,149 L149,62 Z M193,29 L225,29 Q263,40 268,108 L264,154 L193,126 Z"/>
+          <Path Stroke="#12171C" StrokeThickness="4" Data="M133,149 L121,222 L139,247 M263,154 L273,200 M137,151 L187,171 L237,150"/>
+          <Rectangle Width="31" Height="93" Canvas.Left="172" Canvas.Top="54" RadiusX="12" RadiusY="12" Fill="#11171D"/>
+          <Rectangle Width="20" Height="40" Canvas.Left="177" Canvas.Top="60" RadiusX="8" RadiusY="8" Fill="#697884" Stroke="#A1B1BD"/>
+          <Path Stroke="#313B46" StrokeThickness="2" Data="M178,68 h18 M178,75 h18 M178,82 h18 M178,89 h18"/>
+          <Rectangle Canvas.Left="180" Canvas.Top="106" Width="15" Height="11" Fill="#4D5B67" RadiusX="3" RadiusY="3"/>
+          <Path Stroke="#60EACD" StrokeThickness="3" Data="M209,220 A16,16 0 1 0 210,235 L210,228 L197,228"/>
+         </Canvas>
+        </Viewbox>
+       </StackPanel>
+       <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#313A44" Padding="22,4,0,0">
+        <StackPanel>
+         <TextBlock Text="Sensitivity" FontWeight="SemiBold" FontSize="16"/>
+         <Grid Margin="0,13,0,22">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <StackPanel Margin="0,0,12,0"><TextBlock Foreground="{StaticResource Hint}" Text="DPI" Margin="0,0,0,6"/><TextBox Height="34" x:Name="Dpi"/></StackPanel>
+          <StackPanel Grid.Column="1"><TextBlock Foreground="{StaticResource Hint}" Text="Polling · Hz" Margin="0,0,0,6"/><ComboBox Height="34" x:Name="Hz"/></StackPanel>
+         </Grid>
+         <WrapPanel Name="DpiSteps" Margin="0,-9,0,18"/>
+         <TextBlock Text="Identify a button" FontWeight="SemiBold" FontSize="16"/>
+         <TextBlock Text="Click a label to assign a shortcut. During testing, buttons still perform their usual actions." Foreground="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,5,0,12"/>
+         <Button x:Name="Listen" Content="Start test  ·  20 s" Click="ListenClick"/>
+         <TextBlock x:Name="LastButton" Text="" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,5" Foreground="{StaticResource Accent}"/>
+         <TextBlock x:Name="DpiTrace" TextWrapping="Wrap" Foreground="{StaticResource Hint}"/>
+        </StackPanel>
+       </Border>
+      </Grid>
+     </Border>
+     <TextBlock x:Name="Signal" TextWrapping="Wrap" Foreground="{StaticResource Hint}" Margin="3,2"/>
+     <Border Margin="0,6,0,0" Background="#171A1F" CornerRadius="14" Padding="18,12"><StackPanel>
+      <TextBlock Text="Quick assignments" FontSize="16" FontWeight="SemiBold" Margin="3,0,0,6"/>
+      <StackPanel x:Name="MouseActions"/>
+     </StackPanel></Border>
+    </StackPanel>
+    <Grid x:Name="LightPanel" Visibility="Collapsed" MinHeight="398">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition MinWidth="420" MaxWidth="530"/></Grid.ColumnDefinitions>
+     <Border Name="LightBackdrop" Background="#11161C" CornerRadius="16" Margin="0,0,14,0">
+      <Grid>
+       <Rectangle Fill="{Binding Fill,ElementName=Grain}" RadiusX="16" RadiusY="16" Opacity=".034" IsHitTestVisible="False"/>
+       <Viewbox Name="ArtFrame" Height="347" Stretch="Uniform" Margin="4,43,4,8">
+        <Canvas Name="LightStage" Height="390" Width="480" ClipToBounds="True"/>
+       </Viewbox>
+       <DockPanel VerticalAlignment="Top" Margin="20,16,20,0">
+        <TextBlock Name="LightStatus" DockPanel.Dock="Right" FontSize="13" Foreground="#C3D0D9" VerticalAlignment="Center"/>
+        <TextBlock Name="LightModel" FontWeight="SemiBold" FontSize="21"/>
+       </DockPanel>
+      </Grid>
+     </Border>
+     <Border Grid.Column="1" Background="#171A1F" CornerRadius="16" Padding="20,17">
+      <StackPanel Name="ZoneControls">
+       <DockPanel>
+        <Button DockPanel.Dock="Right" Name="ZoneRedo" Content="&#xE7A6;" FontFamily="Segoe MDL2 Assets" ToolTip="Redo · Ctrl+Y" AutomationProperties.Name="Redo" Click="ZoneHistory" Margin="6,0,0,0" Padding="11,8"/>
+        <Button DockPanel.Dock="Right" Name="ZoneUndo" Content="&#xE7A7;" FontFamily="Segoe MDL2 Assets" ToolTip="Undo · Ctrl+Z" AutomationProperties.Name="Undo" Click="ZoneHistory" Padding="11,8"/>
+        <TextBlock Name="ZoneHeading" FontWeight="SemiBold" FontSize="19" VerticalAlignment="Center" Text="All zones"/>
+       </DockPanel>
+       <WrapPanel Name="ZoneButtons" Margin="0,11,0,13"/>
+       <Border Height="1" Background="#2C333B"/>
+       <DockPanel Margin="0,14,0,8">
+        <TextBlock Name="MixedEffect" Text="Mixed" DockPanel.Dock="Right" Foreground="{StaticResource Hint}"/>
+        <TextBlock Text="Effect" FontWeight="SemiBold"/>
+       </DockPanel>
+       <UniformGrid Rows="1" Name="Effects"/>
+       <Grid Name="ZoneTiming" Margin="0,15,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal">
+         <TextBlock Text="Period" VerticalAlignment="Center" Foreground="{StaticResource Hint}" Margin="0,0,8,0"/>
+         <TextBox Name="ZonePeriod" Width="60" MaxLength="6" ToolTip="0.1–65.535 seconds" AutomationProperties.Name="Period in seconds"/>
+         <TextBlock Text="s" Margin="5,0,16,0" VerticalAlignment="Center"/>
+         <TextBlock Text="&#xE706;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,7,0" ToolTip="Brightness"/>
+        </StackPanel>
+        <Slider Grid.Column="1" Name="ZoneStrength" Minimum="1" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ToolTip="Effect brightness" AutomationProperties.Name="Brightness"/>
+        <TextBlock Grid.Column="2" Name="ZonePower" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+       </Grid>
+       <TextBlock Text="Colour" FontWeight="SemiBold" Margin="0,18,0,5"/>
+       <UniformGrid Name="ZoneColours" Rows="1"/>
+       <DockPanel Margin="0,10,0,0">
+        <Button DockPanel.Dock="Right" Name="ZoneCustom" Content="Custom…" Margin="8,0,0,0"/>
+        <Button DockPanel.Dock="Right" Content="Set" Click="ZoneHexClick" Margin="8,0,0,0"/>
+        <TextBox Name="ZoneHex" MaxLength="7" VerticalContentAlignment="Center" AutomationProperties.Name="Hex colour"/>
+       </DockPanel>
+       <TextBlock Name="ZoneHint" TextWrapping="Wrap" Foreground="{StaticResource Hint}" FontSize="13" Margin="0,14,0,0"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+       <WrapPanel Name="VolumeTools" Visibility="Collapsed" Margin="0,14,0,0">
+        <CheckBox Name="VolumeToggle" Content="Headset volume overlay" Foreground="White" VerticalAlignment="Center" Click="ToggleOverlay"/>
+        <Button Name="VolumeTest" Content="Show volume" Click="ShowVolume" Margin="12,0,0,0" Padding="10,5"/>
+       </WrapPanel>
+    <Border x:Name="ShortcutPanel" Visibility="Collapsed" Background="#171A1F" CornerRadius="12" Padding="16">
+     <StackPanel>
+      <DockPanel><Button x:Name="Arm" DockPanel.Dock="Right" Content="Arm shortcuts" Click="ArmClick" IsEnabled="False"/><TextBlock Text="Shortcuts and macros" FontSize="18" FontWeight="SemiBold"/></DockPanel>
+      <TextBlock Margin="0,8,0,12" Foreground="{StaticResource Hint}" TextWrapping="Wrap" Text="F1–F11 reserve Windows hotkeys on all keyboards. G502 buttons can still perform their original action. Test buttons on the mouse page first."/>
+      <StackPanel x:Name="Offers"/>
+      <StackPanel Orientation="Horizontal" Margin="0,6,0,3">
+       <TextBlock Text="Button" Width="151" Foreground="{StaticResource Hint}"/>
+       <TextBlock Text="Playback" Width="105" Foreground="{StaticResource Hint}"/>
+       <TextBlock Text="Action" Foreground="{StaticResource Hint}"/>
+      </StackPanel>
+      <StackPanel x:Name="Rules"/>
+      <StackPanel Orientation="Horizontal" Margin="0,10,0,14">
+       <Button Name="AddRule" Content="+ Add shortcut" Click="AddClick"/>
+       <Button Content="Validate only" Click="VerifyRules" Margin="8,0,0,0"/>
+      </StackPanel>
+      <TextBlock Name="ShortcutState" TextWrapping="Wrap" Foreground="{StaticResource Hint}"/>
+      <Expander Header="Writing a macro" Foreground="White" Margin="0,12,0,0">
+       <StackPanel Margin="18,8,0,0">
+        <TextBlock Text="Ctrl+Shift+S; wait 250; Enter" FontFamily="Consolas" Foreground="{StaticResource Accent}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource Hint}" Text="Separate steps with semicolons. Hold keeps a chord down. Repeat runs while pressed. Toggle runs until the next press. Playback stops after 30 seconds or a focus change."/>
+       </StackPanel>
+      </Expander>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+  </Grid>
+ </DockPanel>
+</Window>

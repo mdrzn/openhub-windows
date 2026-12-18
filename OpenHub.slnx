@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenHub.App/OpenHub.App.csproj" />
+    <Project Path="src/OpenHub.Cli/OpenHub.Cli.csproj" />
+    <Project Path="src/OpenHub.Core/OpenHub.Core.csproj" />
+    <Project Path="src/OpenHub.Hid/OpenHub.Hid.csproj" />
+    <Project Path="src/OpenHub.Probe/OpenHub.Probe.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenHub.Core.Tests/OpenHub.Core.Tests.csproj" />
+  </Folder>
+</Solution>

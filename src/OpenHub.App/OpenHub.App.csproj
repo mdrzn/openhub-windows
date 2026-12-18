@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>OpenHub.ico</ApplicationIcon>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>OpenHub.App</RootNamespace>
+    <AssemblyName>OpenHub</AssemblyName>
+    <Version>0.14.1</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="OpenHub.ico" />
+    <ProjectReference Include="..\OpenHub.Hid\OpenHub.Hid.csproj" />
+  </ItemGroup>
+</Project>
