@@ -2,9 +2,7 @@
 
 <img src="src/OpenHub.App/OpenHub.svg" width="72" alt="">
 
-# OpenHub for Windows
-
-[![Release downloads](https://img.shields.io/github/downloads/mdrzn/openhub-windows/total?color=2ea44f)](https://github.com/mdrzn/openhub-windows/releases)
+# OpenHub for Windows <a href="https://github.com/mdrzn/openhub-windows/releases"><img align="right" height="20" src="https://img.shields.io/github/downloads/mdrzn/openhub-windows/total?color=2ea44f" alt="Release downloads"></a>
 
 **Tune your Logitech gear from one tray app.**
 
