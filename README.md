@@ -4,6 +4,8 @@
 
 # OpenHub for Windows
 
+[![Release downloads](https://img.shields.io/github/downloads/mdrzn/openhub-windows/total?color=2ea44f)](https://github.com/mdrzn/openhub-windows/releases)
+
 **Tune your Logitech gear from one tray app.**
 
 [Download for Windows x64](https://github.com/mdrzn/openhub-windows/releases/tag/v0.16.3) · [Device support](#device-support) · [Screenshots](#screenshots) · [Build](#build-from-source)
